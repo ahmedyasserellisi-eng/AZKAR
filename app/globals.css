@@ -1,58 +1,100 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8f9f6;
+  color-scheme: light;
+  --background: #f7f8f5;
   --surface: #ffffff;
-  --surface-soft: #f1f4f1;
-  --foreground: #18201b;
-  --muted: #68736c;
+  --surface-soft: #f0f4f0;
+  --surface-raised: #fbfcfa;
+  --foreground: #18221b;
+  --muted: #6c786f;
   --primary: #2f6b4f;
   --primary-dark: #24543d;
-  --border: #e5e9e5;
+  --border: #e3e9e3;
   --success: #4f8a65;
+  --danger: #b45a53;
+  --shadow-soft: 0 14px 40px rgba(25, 42, 31, 0.055);
+  --font-ui: "Noto Sans Arabic", Tahoma, sans-serif;
+  --font-reading: "Noto Naskh Arabic", "Noto Sans Arabic", Tahoma, serif;
 }
 
 html.dark {
-  --background: #101512;
-  --surface: #171d19;
-  --surface-soft: #1d2520;
-  --foreground: #f2f5f2;
-  --muted: #a5aea8;
-  --primary: #83b397;
-  --primary-dark: #6e9c7f;
-  --border: #28312c;
-  --success: #83b397;
+  color-scheme: dark;
+  --background: #101713;
+  --surface: #171f1a;
+  --surface-soft: #202a23;
+  --surface-raised: #1b241e;
+  --foreground: #eef3ef;
+  --muted: #a6b2a9;
+  --primary: #8fbea0;
+  --primary-dark: #a6d0b4;
+  --border: #2c3930;
+  --success: #9ac7a8;
+  --danger: #e18c83;
+  --shadow-soft: 0 14px 40px rgba(0, 0, 0, 0.18);
 }
 
 * { box-sizing: border-box; }
-html { min-height: 100%; background: var(--background); }
+html { min-height: 100%; background: var(--background); scroll-behavior: smooth; }
 body {
   margin: 0;
   min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, "Noto Sans Arabic", sans-serif;
+  font-family: var(--font-ui), Tahoma, sans-serif;
   -webkit-tap-highlight-color: transparent;
+  font-optical-sizing: auto;
+  text-rendering: optimizeLegibility;
 }
 button, a { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
 ::selection { background: color-mix(in srgb, var(--primary) 22%, transparent); }
 
-.azkar-shell { min-height: 100vh; padding-bottom: 86px; }
-.container-mobile { width: min(100%, 720px); margin: 0 auto; padding: 0 20px; }
+.azkar-shell { min-height: 100vh; padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+.container-mobile { width: min(100%, 760px); margin: 0 auto; padding-inline: 20px; }
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 22px;
-  box-shadow: 0 12px 35px rgba(24, 32, 27, 0.035);
+  border-radius: 24px;
+  box-shadow: var(--shadow-soft);
 }
-.dark .card { box-shadow: none; }
 .soft { background: var(--surface-soft); }
 .progress-track { background: var(--surface-soft); }
 .progress-fill { background: var(--primary); transition: width 350ms ease; }
-.focus-ring:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent); outline-offset: 3px; }
+.focus-ring:focus-visible { outline: 3px solid color-mix(in srgb, var(--primary) 42%, transparent); outline-offset: 3px; }
+.dhikr-text {
+  font-family: var(--font-reading), "Noto Naskh Arabic", Tahoma, serif;
+  font-feature-settings: "kern", "liga", "calt";
+  font-kerning: normal;
+  line-height: 2.35;
+  letter-spacing: 0;
+  word-spacing: 0.02em;
+  text-rendering: optimizeLegibility;
+}
+.reading-swipe-area { touch-action: pan-y; }
+.reading-card-transition { animation: reading-card-enter 220ms ease both; }
+@keyframes reading-card-enter { from { opacity: 0.72; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.desktop-nav {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.bottom-nav {
+  padding-bottom: max(8px, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.nav-link { min-width: 0; flex: 1 1 0; }
+.nav-link[aria-current="page"] .nav-icon-wrap { background: var(--surface-soft); }
+.status-live { min-height: 1.25rem; }
 
 @media (min-width: 768px) {
-  .azkar-shell { padding-bottom: 24px; }
-  .container-mobile { padding: 0 28px; }
+  .azkar-shell { padding-bottom: 32px; }
+  .container-mobile { padding-inline: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 }

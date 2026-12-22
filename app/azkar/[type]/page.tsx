@@ -11,7 +11,7 @@ import {
   SunIcon,
 } from "../../components/Icons";
 import { getAdhkar } from "@/lib/adhkar";
-import { getProgress } from "@/lib/storage";
+import { getProgress, isDailyAzkarComplete } from "@/lib/storage";
 import type { AzkarType, ProgressState } from "@/lib/types";
 
 export default function AzkarList() {
@@ -37,7 +37,7 @@ export default function AzkarList() {
     }
 
     const loadProgress = () => {
-      setProgressState(getProgress());
+      setProgressState(getProgress(kind));
     };
 
     loadProgress();
@@ -60,6 +60,7 @@ export default function AzkarList() {
       "storage",
       handleStorage
     );
+    window.addEventListener("azkar:progress-change", handleFocus);
 
     return () => {
       window.removeEventListener(
@@ -71,6 +72,7 @@ export default function AzkarList() {
         "storage",
         handleStorage
       );
+      window.removeEventListener("azkar:progress-change", handleFocus);
     };
   }, [kind, router]);
 
@@ -102,33 +104,29 @@ export default function AzkarList() {
    * لا نحسب الـProgress قبل تحميل localStorage
    * حتى لا يظهر رقم خاطئ لحظة فتح الصفحة.
    */
+  const completedToday = mounted && isDailyAzkarComplete(kind);
+
   const completedCount = mounted
-    ? items.filter(
-        (item) =>
-          (progress[item.id] ?? 0) >=
-          item.repetitions
-      ).length
+    ? completedToday
+      ? items.length
+      : items.filter((item) => (progress[item.id] ?? 0) >= item.repetitions).length
     : 0;
 
-  const progressPercent =
-    items.length > 0
-      ? Math.min(
-          100,
-          Math.round(
-            (completedCount / items.length) * 100
-          )
-        )
-      : 0;
+  const totalUnits = items.reduce((sum, item) => sum + item.repetitions, 0);
+  const completedUnits = completedToday
+    ? totalUnits
+    : items.reduce((sum, item) => sum + Math.min(progress[item.id] ?? 0, item.repetitions), 0);
+  const progressPercent = totalUnits > 0
+    ? Math.min(100, Math.round((completedUnits / totalUnits) * 100))
+    : 0;
 
   /**
    * أول ذكر لم يكتمل بعد.
    */
   const firstIncompleteIndex = mounted
-    ? items.findIndex(
-        (item) =>
-          (progress[item.id] ?? 0) <
-          item.repetitions
-      )
+    ? completedToday
+      ? -1
+      : items.findIndex((item) => (progress[item.id] ?? 0) < item.repetitions)
     : 0;
 
   const resumeIndex =
@@ -136,13 +134,9 @@ export default function AzkarList() {
       ? 0
       : firstIncompleteIndex;
 
-  const hasProgress =
-    mounted && completedCount > 0;
+  const hasProgress = mounted && (completedCount > 0 || completedToday);
 
-  const isComplete =
-    mounted &&
-    items.length > 0 &&
-    completedCount === items.length;
+  const isComplete = mounted && items.length > 0 && (completedToday || completedCount === items.length);
 
   return (
     <div className="container-mobile pb-10 pt-8 sm:pt-12">
@@ -156,7 +150,7 @@ export default function AzkarList() {
           }}
           aria-label="العودة للرئيسية"
         >
-          <ArrowLeft size={19} />
+          <ArrowRight size={19} />
         </Link>
 
         <div className="min-w-0 text-center">
@@ -214,7 +208,7 @@ export default function AzkarList() {
           {!mounted
             ? "جاري تحميل تقدمك..."
             : isComplete
-            ? "أحسنت، أتممت الورد كاملًا."
+            ? "أحسنت، أتممت الورد اليوم. يمكنك فتح الأذكار أو إعادتها في أي وقت."
             : hasProgress
             ? "يمكنك الاستكمال من حيث توقفت."
             : "ابدأ وردك اليوم بخطوة واحدة."}
@@ -223,7 +217,7 @@ export default function AzkarList() {
 
       {/* Main Action */}
       <Link
-        href={`/reading/${kind}?start=${resumeIndex}`}
+        href={isComplete ? `/reading/${kind}?restart=1` : `/reading/${kind}?start=${resumeIndex}`}
         className="focus-ring group mb-7 block rounded-3xl bg-[var(--primary)] p-5 text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:opacity-95"
       >
         <div className="flex items-center justify-between gap-4">
@@ -249,7 +243,7 @@ export default function AzkarList() {
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 transition-transform duration-200 group-hover:-translate-x-1"
             aria-hidden="true"
           >
-            <ArrowRight size={20} />
+            <ArrowLeft size={20} />
           </div>
         </div>
       </Link>
@@ -280,9 +274,7 @@ export default function AzkarList() {
               item.repetitions
             );
 
-            const isItemComplete =
-              mounted &&
-              completed >= item.repetitions;
+            const isItemComplete = mounted && (completedToday || completed >= item.repetitions);
 
             const isCurrent =
               mounted &&
@@ -356,12 +348,12 @@ export default function AzkarList() {
                           )}
                       </div>
 
-                      {/* السهم كما هو — لم يتم تغييره */}
+                      
                       <span
                         className="shrink-0 text-[var(--muted)] transition-transform duration-200 group-hover:-translate-x-1"
                         aria-hidden="true"
                       >
-                        <ArrowRight size={17} />
+                        <ArrowLeft size={17} />
                       </span>
                     </div>
 

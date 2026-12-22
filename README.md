@@ -1,26 +1,48 @@
 # أذكار 🌿
 
-Mobile-first Arabic azkar web app built with Next.js, TypeScript and Tailwind CSS.
+تطبيق عربي خفيف لأذكار الصباح والمساء، مبني باستخدام Next.js وReact وTypeScript.
 
-## Run locally
+## المميزات
+
+- قراءة أذكار الصباح والمساء مع عداد التكرار والتقدم اليومي.
+- حفظ إنجاز كل يوم محليًا، مع إمكانية إعادة الورد دون حذف سجل إتمام اليوم.
+- بحث في نص الذكر والمصدر والفضل، مع تجاهل التشكيل لتسهيل البحث.
+- المفضلة مع إمكانية إزالة الذكر من القائمة.
+- نسخ الذكر ومصدره.
+- إنشاء صورة رأسية مناسبة للستوري ومشاركتها من قائمة المشاركة الأصلية للهاتف.
+- تغيير المظهر وحجم خط القراءة.
+- دعم تثبيت الموقع كتطبيق والعمل دون اتصال للصفحات والملفات التي سبق تحميلها.
+- خطوط عربية محسّنة للواجهة والقراءة: Noto Sans Arabic وNoto Naskh Arabic.
+
+## التشغيل المحلي
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000
+ثم افتح `http://localhost:3000`.
 
-## Deploy to Vercel
+## البناء
 
-1. Create a GitHub repository.
-2. Upload this project (all files except node_modules).
-3. Import the repository into Vercel.
-4. Framework preset: Next.js.
-5. No environment variables are required for this MVP.
+```bash
+npm run build
+npm start
+```
 
-## Important content note
-The starter dataset is intentionally small. Before public launch, verify every Arabic text, repetition count and source/takhrij against a trusted scholarly/reference source, then expand `lib/adhkar.ts`.
+## النشر على Vercel
 
-## Local data
-Progress, favorites, theme and font size are stored in localStorage. No account or database is needed for V1.
+1. ارفع المشروع إلى مستودع GitHub.
+2. اربط المستودع بـ Vercel.
+3. استخدم إعداد Next.js الافتراضي.
+4. لا تحتاج إلى متغيرات بيئة أو قاعدة بيانات.
+
+## حفظ البيانات والخصوصية
+
+لا يوجد Backend أو تسجيل حسابات أو قاعدة بيانات. تقدم الورد والمفضلة والمظهر وحجم الخط تُحفظ داخل `localStorage` في متصفح المستخدم وعلى جهازه فقط. يبدأ تقدم الورد من جديد مع كل يوم محلي، بينما يحتفظ التطبيق بعلامة إتمام الورد وتاريخها للأيام السابقة.
+
+تغيير الجهاز أو حذف بيانات المتصفح قد يؤدي إلى فقدان البيانات المحلية.
+
+## المحتوى
+
+راجع نصوص الأذكار والتكرارات والمراجع من مصادر موثوقة قبل النشر العام. لا تعدّل النصوص الدينية لمجرد تحسين الشكل أو سهولة العرض.
